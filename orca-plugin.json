@@ -1,0 +1,136 @@
+{
+  "manifestVersion": 2,
+  "id": "immy-sessions",
+  "name": "ImmyBot Sessions",
+  "version": "0.1.0",
+  "description": "Watches the ImmyBot maintenance sessions you start: how many are running in the status bar, a notification when one passes, fails or stalls, and an agent to investigate a failed one.",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.300"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "immy-sessions",
+        "title": "ImmyBot",
+        "icon": "activity",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "commands": [
+      {
+        "id": "immySessions.status",
+        "title": "ImmyBot: Show session status"
+      },
+      {
+        "id": "immySessions.refresh",
+        "title": "ImmyBot: Refresh sessions now"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "sessions",
+        "icon": "activity",
+        "text": "ImmyBot",
+        "tooltip": "ImmyBot Sessions",
+        "command": "immySessions.status"
+      }
+    ],
+    "settings": [
+      {
+        "key": "instanceUrl",
+        "title": "ImmyBot address",
+        "description": "Your instance, such as https://contoso.immy.bot. The panel sets this during setup.",
+        "type": "string",
+        "default": "",
+        "maxLength": 200
+      },
+      {
+        "key": "authMethod",
+        "title": "Sign-in method",
+        "description": "pat: a personal access token you create in ImmyBot (Show more, then MCP), acting as you. app: an Entra app registration added to ImmyBot as a person. The panel sets this during setup.",
+        "type": "string",
+        "default": "pat",
+        "maxLength": 3
+      },
+      {
+        "key": "entraTenant",
+        "title": "Entra tenant",
+        "description": "App registration sign-in only: the tenant ID or a verified domain (contoso.com) of the Microsoft Entra tenant that holds it.",
+        "type": "string",
+        "default": "",
+        "maxLength": 200
+      },
+      {
+        "key": "clientId",
+        "title": "App registration client ID",
+        "description": "App registration sign-in only: its Application (client) ID. Not a secret; the client secret lives in Orca's encrypted store.",
+        "type": "string",
+        "default": "",
+        "maxLength": 64
+      },
+      {
+        "key": "watchEmail",
+        "title": "Your ImmyBot email",
+        "description": "Sessions created by this ImmyBot user are watched automatically.",
+        "type": "string",
+        "default": "",
+        "maxLength": 200
+      },
+      {
+        "key": "lookbackHours",
+        "title": "Look back (hours)",
+        "description": "How far back to look for sessions you started.",
+        "type": "integer",
+        "default": 12,
+        "minimum": 1,
+        "maximum": 72
+      },
+      {
+        "key": "pollSeconds",
+        "title": "Refresh interval (seconds)",
+        "description": "How often ImmyBot is re-read while a session is active. Idle, it is read at most every five minutes.",
+        "type": "integer",
+        "default": 60,
+        "minimum": 30,
+        "maximum": 900
+      },
+      {
+        "key": "stallMinutes",
+        "title": "Stalled after (minutes)",
+        "description": "A session still running or pending with no new log line for this long is flagged as stalled.",
+        "type": "integer",
+        "default": 20,
+        "minimum": 5,
+        "maximum": 720
+      },
+      {
+        "key": "notify",
+        "title": "Desktop notifications",
+        "description": "Notify when a watched session passes, fails or stalls.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "investigateAgent",
+        "title": "Agent for Investigate",
+        "description": "The agent Investigate starts in the focused workspace (an Orca agent id such as claude or codex). It needs the ImmyBot MCP server to read the session.",
+        "type": "string",
+        "default": "claude",
+        "maxLength": 40
+      }
+    ]
+  },
+  "capabilities": [
+    { "kind": "workspace:read" },
+    { "kind": "agent:launch" },
+    { "kind": "storage:own" },
+    { "kind": "secrets:own" },
+    { "kind": "settings:own" },
+    { "kind": "notifications:show" }
+  ]
+}
