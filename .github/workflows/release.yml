@@ -1,0 +1,45 @@
+# Releases the version in orca-plugin.json when it has no release yet.
+# Orca installs from Git follow version tags, so a version bump on main does nothing for anyone
+# until v<version> exists. This makes the bump the release: merge a PR that changes "version" and
+# the tag and GitHub release follow, with generated notes. Runs on every push to main that touches
+# the manifest (and by hand), and does nothing when the release is already there.
+name: Release
+
+on:
+  push:
+    branches: [main]
+    paths: [orca-plugin.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Release the manifest's version if it has none
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -r '.version' orca-plugin.json)
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error file=orca-plugin.json::version '$version' is not x.y.z"
+            exit 1
+          fi
+          tag="v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "$tag is already released."
+            exit 0
+          fi
+          prerelease=()
+          [[ "$version" == *-* ]] && prerelease=(--prerelease)
+          # An existing tag without a release keeps its commit; otherwise the tag is made here.
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --generate-notes "${prerelease[@]}"
+          echo "Released $tag." >> "$GITHUB_STEP_SUMMARY"
