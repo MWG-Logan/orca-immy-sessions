@@ -2,9 +2,13 @@
   "manifestVersion": 2,
   "id": "immy-sessions",
   "name": "ImmyBot Sessions",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Watches the ImmyBot maintenance sessions you start: how many are running in the status bar, a notification when one passes, fails or stalls, and an agent to investigate a failed one.",
   "license": "MIT",
+  "cover": {
+    "path": "media/cover.png",
+    "alt": "The ImmyBot panel listing a failed, a stalled and a running session, beside the status bar item counting them"
+  },
   "engines": {
     "orca": ">=1.4.300"
   },
@@ -16,7 +20,10 @@
       {
         "id": "immy-sessions",
         "title": "ImmyBot",
-        "icon": "activity",
+        "icon": {
+          "path": "M 20.17 6.02 H 19.55 V 4.44 C 19.55 3.57 18.84 2.87 17.97 2.87 H 16.96 C 16.09 2.87 15.39 3.57 15.39 4.44 V 6.02 H 3.83 C 2.27 6.02 1 7.29 1 8.85 V 18.3 C 1 19.86 2.27 21.13 3.83 21.13 H 20.17 C 21.73 21.13 23 19.86 23 18.3 V 8.85 C 23 7.29 21.73 6.02 20.17 6.02 Z M 14.33 17.04 H 4.46 V 14.52 H 14.33 V 17.04 H 14.33 Z M 19.27 12.31 H 4.46 V 9.8 H 19.26 V 12.31 H 19.27 Z",
+          "mode": "fill"
+        },
         "entry": "src/panel.tsx",
         "ui": "components"
       }
